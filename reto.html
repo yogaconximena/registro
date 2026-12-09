@@ -103,7 +103,7 @@ const WEEKS = ['Encuentra tu ritmo','Gana ritmo','Hazlo tuyo'];
 const MINI = ['Caminata de 20 min','Sin bebidas azucaradas','Ritual de sueño completo'];
 const RITUAL = ['Hora fija de despertar mañana','Ritual de 20 minutos antes de dormir','Pantallas fuera 30 minutos antes de dormir'];
 const FUERZA = ['Fuerza A','Caminata de 20 min','Fuerza B','Caminata de 20 min','Fuerza C','Actividad libre','Descanso'];
-const LIVE = 'Clase en vivo (jueves por la noche)';
+const LIVE = 'Clase en vivo (lunes a las 6:30 p.m.)';
 const YOGA = [
  ['Despertar 10 min','Caderas 20 min','Movilidad 10 min',LIVE,'Movilidad después de fuerza','Flow suave 25 min','Restaurativo 30 min'],
  ['Despertar 10 min','Espalda y hombros 20 min','Movilidad 10 min',LIVE,'Movilidad después de fuerza','Flow 30 min','Restaurativo 30 min'],
@@ -121,7 +121,7 @@ const RINGS = [['strength','Mover'],['base_plate','Nutrir'],['affirmations','Cal
 const CHK = [['strength','Mover (la sesión del día)'],['base_plate','Plato base'],['affirmations','Afirmaciones'],['meditation','Meditación de la noche'],['mini_challenge','Mini reto de la semana']];
 const GROUPS = [[['live'],'Clase en vivo'],[['affirmation'],'Audios de afirmaciones'],[['class'],'Clases grabadas'],[['meditation'],'Meditaciones nocturnas'],[['strength'],'Rutinas de fuerza'],[['guide','kit','tool'],'Guías y kit de herramientas']];
 
-let user, access=false, enrolled=false, items=[], jr={}, hb={}, sel=1, today=0, tab='hoy', PREV=false;
+let user, access=false, enrolled=false, items=[], prompts=[], jr={}, hb={}, sel=1, today=0, tab='hoy', PREV=false;
 const dayNum = () => Math.floor((Date.parse(new Date().toLocaleDateString('en-CA',{timeZone:TZ})) - Date.parse(START)) / 864e5) + 1;
 const done = r => r ? RINGS.filter(([k]) => r[k]).length : 0;
 const act = r => !!r && (r.joker || r.minimum || done(r) > 0 || r.mini_challenge);
@@ -135,10 +135,23 @@ const https = u => /^https:\/\//.test(u||'');
 const fmt = t => esc(t).split(/\n{2,}/).map(p => /^- /m.test(p) ? '<ul>' + p.split('\n').map(l => '<li>' + l.replace(/^- /,'') + '</li>').join('') + '</ul>' : '<p>' + p.replace(/\n/g,'<br>') + '</p>').join('').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const link = x => `<div class="card"><b>${esc(x.title)}</b>${x.description ? `<br><span class="muted">${esc(x.description)}</span>` : ''}${https(x.url) && aud(x.url) ? `<audio controls preload="none" src="${esc(x.url)}"></audio>` : ''}${x.body ? `<details><summary>Leer</summary><div class="body">${fmt(x.body)}</div></details>` : ''}${https(x.url) && !aud(x.url) ? `<p><a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">${x.kind==='live'?'Unirme':'Abrir'}</a></p>` : ''}</div>`;
 
-$('tabs').innerHTML = [['hoy','Hoy'],['cont','Contenido'],['diario','Diario'],['prog','Progreso']].map(([t,n]) => `<button data-t="${t}">${n}</button>`).join('');
+$('tabs').innerHTML = [['hoy','Hoy'],['inicio','Bienvenida'],['cont','Contenido'],['diario','Diario'],['prog','Progreso']].map(([t,n]) => `<button data-t="${t}">${n}</button>`).join('');
 $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
 $('out').onclick = async () => { await sb.auth.signOut(); start(); };
 
+const promptText = (day, moment) => prompts.find(p => p.day===day && p.moment===moment)?.prompt || '';
+function vWelcome(){
+  const p = prompts.find(x => x.day===0 && x.moment==='special');
+  if (!p) return '<div class="card">La reflexión inicial estará disponible cuando Ximena active tu acceso.</div>';
+  const saved = jr[0]?.special || '';
+  return `<div class="card"><div class="muted">Antes de comenzar</div><h2 style="margin-top:4px">${esc(p.title)}</h2><p>${esc(p.prompt)}</p><textarea id="t-welcome" rows="7" ${access?'':'disabled'} placeholder="Escribe aquí. Esta reflexión es privada.">${esc(saved)}</textarea>${access?'<button id="save-welcome">Guardar reflexión</button>':'<p class="muted">Puedes consultar tu reflexión guardada. La edición está cerrada.</p>'}</div>`;
+}
+async function saveWelcome(){
+  const a=$('t-welcome').value;
+  const {error}=await sb.from('journal_entries').upsert({user_id:user.id,program_id:PID,day:0,moment:'special',answer:a,updated_at:new Date().toISOString()},{onConflict:'user_id,program_id,day,moment'});
+  if(error) return say('No se pudo guardar: '+error.message);
+  (jr[0]=jr[0]||{}).special=a; say('Reflexión guardada ✓');
+}
 function vHoy(){
   if (today < 1) { const n = 1 - today; return `<div class="card"><div class="big">${n}</div><div class="muted">${n===1?'día':'días'} para empezar</div><p>El reto arranca el lunes 4 de enero. Mientras tanto, revisa la pestaña Contenido.</p></div>`; }
   const i = sel-1, w = wk(sel), d = i%7;
@@ -151,12 +164,12 @@ function vHoy(){
   <div class="card"><h3>Mañana</h3><p class="muted">Agua primero, tus afirmaciones en voz alta y tu movimiento.</p>
     ${ph.map(p => `<div class="af">${p}</div>`).join('')}${af.map(x => link(x).replace('class="card"','style="margin-top:8px"')).join('')}
     <p><b>Mover:</b> ${mover}</p><p><b>Yoga:</b> ${YOGA[w][d]}</p>
-    <p><b>Pregunta de la mañana:</b><br><span class="muted">${PM[i]}</span></p><button class="alt" data-go="diario">Responder en mi diario</button></div>
+    <p><b>Pregunta de la mañana:</b><br><span class="muted">${esc(promptText(sel,'morning'))}</span></p><button class="alt" data-go="diario">Responder en mi diario</button></div>
   <div class="card"><h3>Durante el día</h3><p class="muted">Escucha tus afirmaciones 2 o 3 veces: trabajando, caminando o en el coche (con los ojos en el camino).</p>
     <p><b>Foco:</b> ${FOCO[i]}</p><p><b>Mini reto:</b> ${MINI[w]}</p></div>
   <div class="card"><h3>Noche</h3><p><b>Meditación:</b> ${MED[i]}</p>${nm.map(x => link(x).replace('class="card"','style="margin-top:8px"')).join('')}
     <p><b>Ritual de sueño:</b> ${RITUAL[w]}. Puedes sumar yoga para dormir de 15 min.</p>
-    <p><b>Pregunta de la noche:</b><br><span class="muted">${PN[i]}</span></p><button class="alt" data-go="diario">Responder en mi diario</button></div>`
+    <p><b>Pregunta de la noche:</b><br><span class="muted">${esc(promptText(sel,'night'))}</span></p><button class="alt" data-go="diario">Responder en mi diario</button></div>`
   + live.map(link).join('') + extra.map(link).join('')
   + `<div class="card"><b>¿Hoy te costó?</b><p class="muted">Hacer poco también es hacer, pero es un respaldo, no el plan A.</p><button class="alt" data-go="min">Hoy me costó</button></div>`;
 }
@@ -180,9 +193,10 @@ function vCont(){
 }
 function vDia(){
   const j = jr[sel] || {}, ro = !access;
-  const box = (m, t, q) => `<div class="card"><div class="muted">Día ${sel}: ${t}</div><p style="font-size:18px;margin:6px 0 10px"><b>${q}</b></p>
-    <textarea id="t-${m}" rows="6" ${ro?'disabled':''} placeholder="Escribe aquí. Es privado: solo tú lo ves en esta página.">${esc(j[m]||'')}</textarea>${ro ? '' : `<button data-sj="${m}">Guardar</button>`}</div>`;
-  return box('morning','mañana',PM[sel-1]) + box('night','noche',PN[sel-1]);
+  const box = m => { const p=prompts.find(x=>x.day===sel && x.moment===m); if(!p) return ''; return `<div class="card"><div class="muted">Día ${sel}: ${m==='morning'?'mañana':'noche'}</div><h3>${esc(p.title)}</h3><p style="font-size:17px;margin:6px 0 10px">${esc(p.prompt)}</p><textarea id="t-${m}" rows="6" ${ro?'disabled':''} placeholder="Escribe aquí. Es privado: solo tú lo ves en esta página.">${esc(j[m]||'')}</textarea>${ro ? '<p class="muted">Solo consulta: el periodo para responder terminó.</p>' : `<button data-sj="${m}">Guardar</button>`}</div>`; };
+  const special=prompts.find(x=>x.day===sel && x.moment==='special');
+  const extra=special?`<div class="card"><div class="muted">Día ${sel}: actividad especial</div><h3>${esc(special.title)}</h3><p>${esc(special.prompt)}</p><textarea id="t-special" rows="8" ${ro?'disabled':''} placeholder="Escribe aquí.">${esc(j.special||'')}</textarea>${ro?'<p class="muted">Solo consulta: el periodo para responder terminó.</p>':'<button data-sj="special">Guardar actividad</button>'}</div>`:'';
+  return box('morning') + box('night') + extra;
 }
 const ring = (on, t) => `<div class="rg ${on?'on':''}"><svg viewBox="0 0 60 60" aria-hidden="true"><circle class="bg" cx="30" cy="30" r="25"/><circle class="fg" cx="30" cy="30" r="25"/></svg><span>${t}${on?' ✓':''}</span></div>`;
 const opt = v => '<option value="">Elige</option>' + Array.from({length:10},(_,i) => `<option ${v===i+1?'selected':''}>${i+1}</option>`).join('');
@@ -224,7 +238,7 @@ async function saveJ(m){
 }
 
 function drawDays(){
-  $('days').classList.toggle('hidden', tab==='cont');
+  $('days').classList.toggle('hidden', tab==='cont' || tab==='inicio');
   const cls = n => { const r = hb[n]; if (!r) return ''; if (r.joker) return 'lj'; if (r.minimum) return 'lm'; const k = done(r); return k ? 'l'+k : ''; };
   $('days').innerHTML = Array.from({length:21}, (_,i) => { const n = i+1;
     return `<button data-d="${n}" class="${n===sel?'on':''} ${cls(n)}" ${n>today?'disabled':''} aria-label="Día ${n}">${n}</button>`; }).join('');
@@ -234,8 +248,9 @@ function draw(){
   $('tabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t===tab));
   drawDays();
   $('v').innerHTML = (PREV ? '<div class="card"><b>Vista previa de administradora</b><br><span class="muted">Ves los 21 días y todo el contenido desbloqueado. Las participantes lo verán semana por semana.</span></div>' : '')
-    + (access ? '' : '<div class="card">Tu acceso terminó. Puedes leer lo que escribiste, pero ya no editarlo.</div>')
-    + {hoy:vHoy, min:vMin, cont:vCont, diario:vDia, prog:vProg}[tab]();
+    + (!access && enrolled ? '<div class="card">Tu acceso terminó. Puedes consultar tus respuestas guardadas, pero ya no modificarlas.</div>' : '')
+    + {hoy:vHoy, inicio:vWelcome, min:vMin, cont:vCont, diario:vDia, prog:vProg}[tab]();
+  if ($('save-welcome')) $('save-welcome').onclick = saveWelcome;
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { tab = b.dataset.go; draw(); });
   document.querySelectorAll('[data-sj]').forEach(b => b.onclick = () => saveJ(b.dataset.sj));
   if ($('mn')) $('mn').onclick = async () => { const r = hb[sel] || {}; if (await saveRow({minimum: !r.minimum})) { tab = 'hoy'; draw(); } };
@@ -252,17 +267,19 @@ async function run(){
   const {data:{user:u}} = await sb.auth.getUser(); user = u;
   if (!user) { $('login').classList.remove('hidden'); $('app').classList.add('hidden'); return; }
   $('login').classList.add('hidden'); $('app').classList.remove('hidden');
-  const [ac, adm, en, ci, jo, hl, pf] = await Promise.all([
+  const [ac, adm, en, ci, pr, jo, hl, pf] = await Promise.all([
     sb.rpc('has_access', {p_program:PID}), sb.rpc('is_admin'),
     sb.from('enrollments').select('status').eq('user_id', user.id).eq('program_id', PID).maybeSingle(),
     sb.from('content_items').select('*').eq('program_id', PID).order('day', {nullsFirst:true}).order('sort'),
+    sb.from('journal_prompts').select('day,moment,title,prompt,release_at').eq('program_id',PID).order('day').order('sort'),
     sb.from('journal_entries').select('day,moment,answer').eq('program_id', PID),
     sb.from('habit_logs').select('*').eq('program_id', PID),
     sb.from('profiles').select('name').maybeSingle()]);
   if (ci.error) return say('No se pudo cargar el contenido: ' + ci.error.message);
+  if (pr.error) return say('No se pudieron cargar las preguntas: ' + pr.error.message);
   if (jo.error) say('Falta actualizar la base de datos (actualizacion-1.sql): ' + jo.error.message);
   access = ac.data===true || adm.data===true; enrolled = !!en.data;
-  items = ci.data || []; jr = {}; hb = {};
+  items = ci.data || []; prompts = pr.data || []; jr = {}; hb = {};
   (jo.data||[]).forEach(r => (jr[r.day] = jr[r.day] || {})[r.moment] = r.answer); (hl.data||[]).forEach(r => hb[r.day] = r);
   PREV = adm.data===true && new URLSearchParams(location.search).get('preview')==='1';
   today = PREV ? 21 : dayNum(); sel = PREV ? 1 : (today < 1 ? 1 : Math.min(today, 21));
