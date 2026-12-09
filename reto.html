@@ -192,6 +192,7 @@ function vCont(){
   return items.length ? out : out + '<p class="muted">Aún no hay contenido liberado. Se abre por semana.</p>';
 }
 function vDia(){
+  if (today < 1 && !PREV) return '<div class="card"><h2 style="margin-top:0">Tu diario comienza el 4 de enero</h2><p>Mientras tanto, puedes completar tu reflexión inicial en la pestaña Bienvenida.</p></div>';
   const j = jr[sel] || {}, ro = !access;
   const box = m => { const p=prompts.find(x=>x.day===sel && x.moment===m); if(!p) return ''; return `<div class="card"><div class="muted">Día ${sel}: ${m==='morning'?'mañana':'noche'}</div><h3>${esc(p.title)}</h3><p style="font-size:17px;margin:6px 0 10px">${esc(p.prompt)}</p><textarea id="t-${m}" rows="6" ${ro?'disabled':''} placeholder="Escribe aquí. Es privado: solo tú lo ves en esta página.">${esc(j[m]||'')}</textarea>${ro ? '<p class="muted">Solo consulta: el periodo para responder terminó.</p>' : `<button data-sj="${m}">Guardar</button>`}</div>`; };
   const special=prompts.find(x=>x.day===sel && x.moment==='special');
