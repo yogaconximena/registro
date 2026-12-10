@@ -195,6 +195,7 @@ function vHoy(){
   const ph = [0,1,2].map(k => AF[w][(i*3+k) % AF[w].length]);
   const mover = FUERZA[d] + (sel===1 ? ' y test de fuerza' : sel===19 ? ' y retest de fuerza' : '');
   return `<div class="card"><div class="row"><div><div class="muted">Semana ${w+1}: ${WEEKS[w]}</div><h2 style="margin:4px 0 0">Día ${sel}</h2></div><div class="chip on">Racha: ${streak()}</div></div></div>
+  <div class="card"><div class="muted">Tu alimentación</div><h3 style="margin:4px 0 8px">Mi plan en AVENA</h3><p>Consulta el plan de alimentación que Ximena preparó para ti desde la app de AVENA.</p><p class="muted">Abre la app y acepta la invitación para vincular tu cuenta con Ximena. Así aparecerá tu plan personalizado.</p><div class="row" style="flex-wrap:wrap;justify-content:flex-start"><a class="btn" href="https://apps.apple.com/mx/app/avena-health/id1161252999" target="_blank" rel="noopener">Abrir app · iPhone</a><a class="btn" href="https://play.google.com/store/apps/details?id=com.avena.avenafit&hl=es_MX" target="_blank" rel="noopener">Abrir app · Android</a></div></div>
   <div class="card"><h3>Mañana</h3><p class="muted">Agua primero, tus afirmaciones en voz alta y tu movimiento.</p>
     ${ph.map(p => `<div class="af">${p}</div>`).join('')}${af.map(x => link(x).replace('class="card"','style="margin-top:8px"')).join('')}
     <p><b>Mover:</b> ${mover}</p><p><b>Yoga:</b> ${YOGA[w][d]}</p>
@@ -222,16 +223,7 @@ function vMov(){
   const android = 'https://play.google.com/store/apps/details?id=com.avena.avenafit&hl=es_MX';
   return `
     <div class="card">
-      <div class="muted">Tu alimentación</div><h2 style="margin:4px 0 8px">Mi plan en AVENA</h2>
-      <p>Consulta el plan de alimentación que Ximena preparó para ti desde la app de AVENA.</p>
-      <p class="muted">Descarga la aplicación y acepta la invitación que recibirás para vincular tu cuenta con Ximena. Así aparecerá tu plan personalizado.</p>
-      <div class="row" style="flex-wrap:wrap;justify-content:flex-start">
-        <a class="btn" href="${ios}" target="_blank" rel="noopener">Abrir app · iPhone</a>
-        <a class="btn" href="${android}" target="_blank" rel="noopener">Abrir app · Android</a>
-      </div>
-    </div>
-    <div class="card">
-      <div class="muted">Tu entrenamiento</div><h2 style="margin:4px 0 8px">Rutinas de fuerza en AVENA</h2>
+      <div class="row" style="justify-content:flex-start"><svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true" fill="none" stroke="var(--terra)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17v14M13 12v24M13 24h22M35 12v24M41 17v14"/></svg><div><div class="muted">Tu entrenamiento</div><h2 style="margin:2px 0 0">Rutinas de fuerza en AVENA</h2></div></div>
       <p>Tus rutinas de fuerza también estarán disponibles en AVENA, vinculadas a la misma cuenta con la que recibiste tu plan.</p>
       <div class="row" style="flex-wrap:wrap;justify-content:flex-start">
         <a class="btn" href="${ios}" target="_blank" rel="noopener">Abrir app · iPhone</a>
@@ -239,7 +231,7 @@ function vMov(){
       </div>
     </div>
     <div class="card">
-      <div class="muted">Práctica guiada</div><h2 style="margin:4px 0 8px">Yoga</h2>
+      <div class="row" style="justify-content:flex-start"><svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true" fill="none" stroke="var(--terra)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 39c-9 0-16-4-16-10 0-5 5-8 10-8 2 0 4 1 6 3 2-2 4-3 6-3 5 0 10 3 10 8 0 6-7 10-16 10Z"/><path d="M24 24c-5-5-6-10 0-16 6 6 5 11 0 16Z"/><path d="M24 25c-8-2-12-6-11-12 7 0 11 4 11 12ZM24 25c8-2 12-6 11-12-7 0-11 4-11 12ZM13 39h22"/></svg><div><div class="muted">Práctica guiada</div><h2 style="margin:2px 0 0">Yoga</h2></div></div>
       <p>Una primera práctica de prueba. Más adelante podremos sustituirla por tus propias clases.</p>
       <div style="position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:14px;background:#e5d8cc">
         <iframe src="https://www.youtube-nocookie.com/embed/iBiDWjlrUCU"
