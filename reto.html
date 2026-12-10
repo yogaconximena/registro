@@ -135,7 +135,7 @@ const https = u => /^https:\/\//.test(u||'');
 const fmt = t => esc(t).split(/\n{2,}/).map(p => /^- /m.test(p) ? '<ul>' + p.split('\n').map(l => '<li>' + l.replace(/^- /,'') + '</li>').join('') + '</ul>' : '<p>' + p.replace(/\n/g,'<br>') + '</p>').join('').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const link = x => `<div class="card"><b>${esc(x.title)}</b>${x.description ? `<br><span class="muted">${esc(x.description)}</span>` : ''}${https(x.url) && aud(x.url) ? `<audio controls preload="none" src="${esc(x.url)}"></audio>` : ''}${x.body ? `<details><summary>Leer</summary><div class="body">${fmt(x.body)}</div></details>` : ''}${https(x.url) && !aud(x.url) ? `<p><a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">${x.kind==='live'?'Unirme':'Abrir'}</a></p>` : ''}</div>`;
 
-$('tabs').innerHTML = [['hoy','Hoy'],['inicio','Bienvenida'],['cont','Contenido'],['diario','Diario'],['prog','Progreso']].map(([t,n]) => `<button data-t="${t}">${n}</button>`).join('');
+$('tabs').innerHTML = [['hoy','Hoy'],['inicio','Bienvenida'],['mov','Movimiento'],['cont','Guías'],['diario','Diario'],['prog','Progreso']].map(([t,n]) => `<button data-t="${t}">${n}</button>`).join('');
 $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
 $('out').onclick = async () => { await sb.auth.signOut(); start(); };
 
@@ -217,6 +217,44 @@ function vMin(){
    ${blocked && !r.minimum && access ? '<p class="muted">Ya usaste tus 2 días mínimos de esta semana. Haz tu plan completo o usa un comodín.</p>' : ''}</div>
    <button class="alt" data-go="hoy">Volver a Hoy</button>`;
 }
+function vMov(){
+  const ios = 'https://apps.apple.com/mx/app/avena-health/id1161252999';
+  const android = 'https://play.google.com/store/apps/details?id=com.avena.avenafit&hl=es_MX';
+  return `
+    <div class="card">
+      <div class="muted">Tu alimentación</div><h2 style="margin:4px 0 8px">Mi plan en AVENA</h2>
+      <p>Consulta el plan de alimentación que Ximena preparó para ti desde la app de AVENA.</p>
+      <p class="muted">Descarga la aplicación y acepta la invitación que recibirás para vincular tu cuenta con Ximena. Así aparecerá tu plan personalizado.</p>
+      <div class="row" style="flex-wrap:wrap;justify-content:flex-start">
+        <a class="btn" href="${ios}" target="_blank" rel="noopener">Descargar para iPhone</a>
+        <a class="btn" href="${android}" target="_blank" rel="noopener">Descargar para Android</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="muted">Tu entrenamiento</div><h2 style="margin:4px 0 8px">Rutinas de fuerza en AVENA</h2>
+      <p>Tus rutinas de fuerza también estarán disponibles en AVENA, vinculadas a la misma cuenta con la que recibiste tu plan.</p>
+      <div class="row" style="flex-wrap:wrap;justify-content:flex-start">
+        <a class="btn" href="${ios}" target="_blank" rel="noopener">iPhone</a>
+        <a class="btn" href="${android}" target="_blank" rel="noopener">Android</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="muted">Práctica guiada</div><h2 style="margin:4px 0 8px">Yoga</h2>
+      <p>Una primera práctica de prueba. Más adelante podremos sustituirla por tus propias clases.</p>
+      <div style="position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:14px;background:#e5d8cc">
+        <iframe src="https://www.youtube-nocookie.com/embed/nuk3ghnHkWA"
+          title="Video de prueba para la sección de yoga de RETOmando" loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
+      </div>
+      <p class="muted">Si YouTube permite la reproducción desde este dominio, podrás verlo sin salir de RETOmando.</p>
+    </div>
+    <div class="card">
+      <div class="muted">Cada lunes · 6:30 p. m.</div><h3>Yoga en vivo</h3>
+      <p>La clase en vivo se abrirá aquí cuando agreguemos el enlace de Google Meet.</p>
+    </div>`;
+}
 function vCont(){
   const out = GROUPS.map(([ks,t]) => {
     const l = items.filter(x => ks.includes(x.kind));
@@ -273,7 +311,7 @@ async function saveJ(m){
 }
 
 function drawDays(){
-  $('days').classList.toggle('hidden', tab==='cont' || tab==='inicio');
+  $('days').classList.toggle('hidden', tab==='cont' || tab==='mov' || tab==='inicio');
   const cls = n => { const r = hb[n]; if (!r) return ''; if (r.joker) return 'lj'; if (r.minimum) return 'lm'; const k = done(r); return k ? 'l'+k : ''; };
   $('days').innerHTML = Array.from({length:21}, (_,i) => { const n = i+1;
     return `<button data-d="${n}" class="${n===sel?'on':''} ${cls(n)}" ${n>today?'disabled':''} aria-label="Día ${n}">${n}</button>`; }).join('');
@@ -284,7 +322,7 @@ function draw(){
   drawDays();
   $('v').innerHTML = (PREV ? '<div class="card"><b>Vista previa de administradora</b><br><span class="muted">Ves los 21 días y todo el contenido desbloqueado. Las participantes lo verán semana por semana.</span></div>' : '')
     + (!access && enrolled ? '<div class="card">Tu acceso terminó. Puedes consultar tus respuestas guardadas, pero ya no modificarlas.</div>' : '')
-    + {hoy:vHoy, inicio:vWelcome, min:vMin, cont:vCont, diario:vDia, prog:vProg}[tab]();
+    + {hoy:vHoy, inicio:vWelcome, min:vMin, mov:vMov, cont:vCont, diario:vDia, prog:vProg}[tab]();
   if ($('save-welcome')) $('save-welcome').onclick = saveWelcome;
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { tab = b.dataset.go; draw(); });
   document.querySelectorAll('[data-sj]').forEach(b => b.onclick = () => saveJ(b.dataset.sj));
