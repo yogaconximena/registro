@@ -81,9 +81,10 @@ function lista(){
   app.innerHTML = `<h1>Talleres y experiencias</h1><p class="sub">Experiencias especiales, fuera de las clases regulares. Toca una para ver todos los detalles.</p>
   <div class="grid">${TALLERES.map(t => `<a class="card" href="#${t.id}"><img src="${t.foto}" alt="" loading="lazy"><div>
     <span class="tag">${t.etiqueta}</span><h2>${t.titulo}</h2><span class="tag">${t.fechas}</span><p>${t.resumen}</p><span class="more">Ver más →</span></div></a>`).join('')}
-    <a class="card" href="https://yogaconximena.github.io/retomando/"><img src="https://yogaconximena.github.io/registro/portada-web-respaldo.jpg" alt="RETOmando nuevos hábitos" loading="lazy"><div>
+    <a class="card" href="#retomando"><img src="https://yogaconximena.github.io/registro/portada-web-respaldo.jpg" alt="RETOmando nuevos hábitos" loading="lazy"><div>
       <span class="tag">Programa digital · 21 días</span>
       <h2>RETOmando nuevos hábitos</h2>
+      <span class="tag">4 – 24 de enero de 2027</span>
       <p>Una experiencia de bienestar para construir hábitos de alimentación, movimiento, descanso y conexión contigo.</p>
       <span class="more">Conocer RETOmando →</span>
     </div></a>
@@ -100,9 +101,54 @@ function detalle(t){
   <p class="sub" style="margin-bottom:8px">Mándame mensaje para checar fechas disponibles y reservar la tuya.</p>
   <p class="cta"><a class="btn" href="${wa}">Apartar mi fecha por WhatsApp</a></p>`;
 }
+function detalleRetomando(){
+  document.title = 'RETOmando nuevos hábitos · Yoga con Ximena';
+  app.innerHTML = `<p><a class="back" href="#">← Todos los talleres</a></p>
+  <h1>RETOmando nuevos hábitos</h1>
+  <p class="sub">4 – 24 de enero de 2027 · 100% en línea</p>
+  <div class="txt">
+    <p><b>21 días para reconectar contigo y construir una vida más saludable, un hábito a la vez.</b></p>
+    <p>¿Cuántas veces has querido retomar tu alimentación, moverte más, descansar mejor o simplemente dedicarte un poco más de tiempo? A veces sabemos qué queremos cambiar, pero nos cuesta encontrar el momento, la motivación o la organización para comenzar.</p>
+    <p>RETOmando nuevos hábitos es una experiencia de 21 días diseñada para ayudarte a dar ese primer paso, fortalecer hábitos saludables y descubrir cuáles quieres integrar a tu vida a largo plazo.</p>
+    <h2>¿De qué se trata?</h2>
+    <p>Durante 21 días tendrás acceso a una experiencia digital que reúne herramientas de nutrición, movimiento y bienestar para acompañarte en la construcción de hábitos saludables. Tendrás una guía para organizarte, llevar un seguimiento de tus avances y poner en práctica pequeños cambios que, con constancia, pueden convertirse en parte de tu vida cotidiana.</p>
+    <p>El recorrido está dividido en tres etapas: <b>INICIA · FORTALECE · INTEGRA</b>. Tres momentos para comenzar, desarrollar constancia y llevar contigo aquello que descubras que te hace bien.</p>
+    <h2>¿Cómo funciona?</h2>
+    <p>Tendrás acceso a una plataforma digital desde tu celular o computadora, donde encontrarás una experiencia estructurada para acompañarte durante los 21 días. Podrás consultar los contenidos y herramientas a tu ritmo, organizar tus actividades y registrar tus avances. No necesitas experiencia previa ni contar con equipo especial.</p>
+    <h2>¿Qué incluye tu inscripción?</h2>
+    <ul>
+      <li>Acceso a la plataforma digital RETOmando nuevos hábitos.</li>
+      <li>Plan de alimentación con lista de súper, recetas y orientación nutricional.</li>
+      <li>Herramientas prácticas para facilitar la incorporación de hábitos saludables.</li>
+      <li>Propuestas de movimiento y bienestar.</li>
+      <li>3 clases en vivo de yoga con Ximena, con opción de asistir presencialmente en horario de estudio en Guadalajara.</li>
+      <li>Material de acompañamiento para trabajar en tu constancia y conexión personal.</li>
+      <li>Seguimiento de hábitos y avances durante los 21 días.</li>
+      <li>Acceso a todos los recursos diseñados para esta experiencia.</li>
+      <li>Descuento especial para dar seguimiento a tu consulta nutricional en línea o presencial y/o clases de yoga presenciales en Guadalajara.</li>
+    </ul>
+    <h2>Beneficios especiales</h2>
+    <p><b>Evaluación de composición corporal en Guadalajara:</b> si vives en Guadalajara o alrededores, podrás agendar dos sesiones presenciales de medición mediante bioimpedancia, una al iniciar el reto y otra al finalizar los 21 días. Las mediciones serán con cita previa, en fechas y horarios establecidos.</p>
+    <p><b>15% de descuento en consulta nutricional</b>, presencial o en línea, para continuar trabajando en tus objetivos con atención personalizada.</p>
+    <p><b>10% de descuento en paquetes mensuales de clases de yoga presenciales</b> en Guadalajara.</p>
+    <p><i>Los beneficios están sujetos a condiciones y vigencia que se comunicarán al momento de la inscripción.</i></p>
+    <h2>Inversión</h2>
+    <div class="days">
+      <div class="day"><h3>Preventa</h3><p><b style="font-size:25px;color:var(--terra)">$500 MXN</b></p><p>Pagando antes del 21 de diciembre de 2026.</p></div>
+      <div class="day"><h3>Precio regular</h3><p><b style="font-size:25px;color:var(--terra)">$650 MXN</b></p><p>Pagando a partir del 21 de diciembre de 2026.</p></div>
+    </div>
+    <p>Inicio: 4 de enero de 2027. Finalización: 24 de enero de 2027.</p>
+  </div>
+  <p class="cta"><a class="btn" href="#" aria-disabled="true" onclick="return false">Inscribirme en AVENA · enlace próximamente</a></p>
+  <p class="sub">Después de tu inscripción recibirás por parte de Ximena el enlace para crear tu cuenta y acceder a RETOmando.</p>`;
+}
 function ruta(){
-  const t = TALLERES.find(x => '#' + x.id === location.hash);
-  t ? detalle(t) : lista(); window.scrollTo(0, 0);
+  if (location.hash === '#retomando') detalleRetomando();
+  else {
+    const t = TALLERES.find(x => '#' + x.id === location.hash);
+    t ? detalle(t) : lista();
+  }
+  window.scrollTo(0, 0);
 }
 addEventListener('hashchange', ruta); ruta();
 </script>
