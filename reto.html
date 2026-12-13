@@ -124,7 +124,7 @@ async function submitAuth(){
   $('auth-submit').disabled = true;
   try {
     if(authMode==='signup'){
-      const {data,error}=await sb.auth.signUp({email,password,options:{data:{name}}});
+      const {data,error}=await sb.auth.signUp({email,password,options:{data:{name},emailRedirectTo:window.location.origin+window.location.pathname}});
       if(error) return say('No se pudo crear la cuenta: '+error.message);
       if(data.session){ say('Cuenta creada. Ya puedes continuar.'); await start(); }
       else say('Te enviamos un correo para confirmar tu cuenta. Confírmalo y después inicia sesión aquí.');
@@ -221,7 +221,7 @@ function vWelcome(){
     <p>¡Bienvenida a RETOmando nuevos hábitos!</p>
     <p class="af">Inicia, fortalece e integra. Este espacio es para ti.</p>
   </div>
-  ${p ? `<div class="card"><div class="muted">Tu primera reflexión</div><h2 style="margin-top:4px">${esc(p.title)}</h2><p>${esc(p.prompt)}</p><textarea id="t-welcome" rows="7" ${access?'':'disabled'} placeholder="Escribe aquí. Esta reflexión es privada.">${esc(saved)}</textarea>${access?'<button id="save-welcome">Guardar reflexión</button>':'<p class="muted">Puedes consultar tu reflexión guardada. La edición está cerrada.</p>'}</div>` : '<div class="card">La reflexión inicial estará disponible cuando Ximena active tu acceso.</div>'}`;
+  ${p ? `<div class="card"><div class="muted">Tu primera reflexión</div><h2 style="margin-top:4px">${esc(p.title)}</h2><p>${esc(p.prompt)}</p><textarea id="t-welcome" rows="7" ${access?'':'disabled'} placeholder="Tu reflexión se guarda en tu cuenta.">${esc(saved)}</textarea>${access?'<button id="save-welcome">Guardar reflexión</button>':'<p class="muted">Puedes consultar tu reflexión guardada. La edición está cerrada.</p>'}</div>` : '<div class="card">La reflexión inicial estará disponible cuando Ximena active tu acceso.</div>'}`;
 }
 async function saveWelcome(){
   const a=$('t-welcome').value;
@@ -301,7 +301,7 @@ function vCont(){
 function vDia(){
   if (today < 1 && !PREV) return '<div class="card"><h2 style="margin-top:0">Tu diario comienza el 4 de enero</h2><p>Mientras tanto, puedes completar tu reflexión inicial en la pestaña Bienvenida.</p></div>';
   const j = jr[sel] || {}, ro = !access;
-  const box = m => { const p=prompts.find(x=>x.day===sel && x.moment===m); if(!p) return ''; return `<div class="card"><div class="muted">Día ${sel}: ${m==='morning'?'mañana':'noche'}</div><h3>${esc(p.title)}</h3><p style="font-size:17px;margin:6px 0 10px">${esc(p.prompt)}</p><textarea id="t-${m}" rows="6" ${ro?'disabled':''} placeholder="Escribe aquí. Es privado: solo tú lo ves en esta página.">${esc(j[m]||'')}</textarea>${ro ? '<p class="muted">Solo consulta: el periodo para responder terminó.</p>' : `<button data-sj="${m}">Guardar</button>`}</div>`; };
+  const box = m => { const p=prompts.find(x=>x.day===sel && x.moment===m); if(!p) return ''; return `<div class="card"><div class="muted">Día ${sel}: ${m==='morning'?'mañana':'noche'}</div><h3>${esc(p.title)}</h3><p style="font-size:17px;margin:6px 0 10px">${esc(p.prompt)}</p><textarea id="t-${m}" rows="6" ${ro?'disabled':''} placeholder="Escribe aquí. Tus respuestas no son visibles para otras participantes.">${esc(j[m]||'')}</textarea>${ro ? '<p class="muted">Solo consulta: el periodo para responder terminó.</p>' : `<button data-sj="${m}">Guardar</button>`}</div>`; };
   const special=prompts.find(x=>x.day===sel && x.moment==='special');
   const extra=special?`<div class="card"><div class="muted">Día ${sel}: actividad especial</div><h3>${esc(special.title)}</h3><p>${esc(special.prompt)}</p><textarea id="t-special" rows="8" ${ro?'disabled':''} placeholder="Escribe aquí.">${esc(j.special||'')}</textarea>${ro?'<p class="muted">Solo consulta: el periodo para responder terminó.</p>':'<button data-sj="special">Guardar actividad</button>'}</div>`:'';
   return box('morning') + box('night') + extra;
