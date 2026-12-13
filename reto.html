@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RETOmando nuevos hábitos · Yoga con Ximena</title>
+<title>RETOmando nuevos hábitos · Programa de bienestar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -60,7 +60,7 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:600;color:var(--brown)
 </head>
 <body>
 <main>
-  <a href="index.html" style="color:var(--brown);font-weight:600;text-decoration:none">← Volver al inicio</a>
+  <a href="talleres.html" style="color:var(--brown);font-weight:600;text-decoration:none">← Volver a Talleres</a>
   <h1>RETOmando nuevos hábitos</h1>
   <p class="sub muted">21 días para construir hábitos a tu ritmo</p>
   <div id="msg" class="msg hidden" role="status"></div>
@@ -390,8 +390,8 @@ async function run(){
   if (pr.error) return say('No se pudieron cargar las preguntas: '+pr.error.message);
   if (jo.error) return say('No se pudo cargar el diario: '+jo.error.message);
   const isAdmin = !!adm.data;
-  enrolled = en.data?.status === 'active';
   const granted = !!en.data && en.data.status === 'active' && Date.parse(en.data.granted_at) <= Date.now();
+  enrolled = granted;
   const localDate = new Date().toLocaleDateString('en-CA',{timeZone:TZ});
   access = isAdmin || (granted && localDate <= program.data.access_until);
   items = ci.data || []; prompts = pr.data || []; jr = {}; hb = {};
